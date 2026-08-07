@@ -1,0 +1,49 @@
+// node test.js
+const assert = require('assert');
+const { createCalc } = require('./calc.js');
+
+// Feed a key sequence into a fresh calculator, return what the display reads.
+function run(keys) {
+  const c = createCalc();
+  let out = '0';
+  for (const k of keys) out = c.press(k);
+  return out;
+}
+
+const cases = [
+  ['add', ['2', '+', '3', '='], '5'],
+  ['subtract', ['9', '-', '4', '='], '5'],
+  ['multiply', ['6', '*', '7', '='], '42'],
+  ['divide', ['8', '/', '2', '='], '4'],
+  ['divide by zero', ['5', '/', '0', '='], 'Error'],
+  ['chained ops show running total', ['2', '+', '3', '+'], '5'],
+  ['chained ops finish', ['2', '+', '3', '+', '4', '='], '9'],
+  ['float noise', ['0', '.', '1', '+', '0', '.', '2', '='], '0.3'],
+  ['one decimal point only', ['1', '.', '2', '.', '3'], '1.23'],
+  ['leading dot becomes 0.', ['.', '5'], '0.5'],
+  ['C resets', ['7', '+', '8', 'C'], '0'],
+  ['works after error', ['5', '/', '0', '=', 'C', '1', '+', '1', '='], '2'],
+  ['works after error without C', ['5', '/', '0', '=', '3', '*', '3', '='], '9'],
+  ['sign flip', ['5', '+/-'], '-5'],
+  ['negative arithmetic', ['5', '+/-', '+', '2', '='], '-3'],
+  ['result feeds next op', ['2', '+', '3', '=', '*', '4', '='], '20'],
+  ['no leading zero pileup', ['0', '0', '7'], '7'],
+];
+
+let failed = 0;
+for (const [name, keys, want] of cases) {
+  const got = run(keys);
+  try {
+    assert.strictEqual(got, want);
+    console.log(`ok   ${name}  [${keys.join(' ')}] -> ${got}`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${name}  [${keys.join(' ')}] -> ${got} (want ${want})`);
+  }
+}
+
+if (failed) {
+  console.log(`\n${failed} of ${cases.length} failed`);
+  process.exit(1);
+}
+console.log(`\nok - ${cases.length} passed`);

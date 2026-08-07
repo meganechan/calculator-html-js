@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #1b1d21;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  #calc {
+    background: #26292e;
+    padding: 16px;
+    border-radius: 12px;
+    width: 260px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  #display {
+    background: #14161a;
+    color: #eaeef2;
+    font-size: 32px;
+    text-align: right;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  #keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  button {
+    font-size: 18px;
+    padding: 14px 0;
+    border: 0;
+    border-radius: 8px;
+    background: #3a3f46;
+    color: #eaeef2;
+    cursor: pointer;
+  }
+  button:hover { background: #474d56; }
+  button:active { background: #5a616b; }
+  .op { background: #d98324; color: #fff; }
+  .op:hover { background: #e5952f; }
+  .fn { background: #6b7280; }
+</style>
+</head>
+<body>
+  <div id="calc">
+    <div id="display" aria-live="polite">0</div>
+    <div id="keys">
+      <button class="fn" data-key="C">C</button>
+      <button class="fn" data-key="+/-">+/-</button>
+      <button class="fn" data-key="/">/</button>
+      <button class="op" data-key="*">&times;</button>
+
+      <button data-key="7">7</button>
+      <button data-key="8">8</button>
+      <button data-key="9">9</button>
+      <button class="op" data-key="-">&minus;</button>
+
+      <button data-key="4">4</button>
+      <button data-key="5">5</button>
+      <button data-key="6">6</button>
+      <button class="op" data-key="+">+</button>
+
+      <button data-key="1">1</button>
+      <button data-key="2">2</button>
+      <button data-key="3">3</button>
+      <button class="op" data-key="=" style="grid-row: span 2">=</button>
+
+      <button data-key="0" style="grid-column: span 2">0</button>
+      <button data-key=".">.</button>
+    </div>
+  </div>
+
+<script src="calc.js"></script>
+<script>
+  var calc = createCalc();
+  var display = document.getElementById('display');
+
+  function press(key) {
+    display.textContent = calc.press(key);
+  }
+
+  document.getElementById('keys').addEventListener('click', function (e) {
+    var key = e.target.dataset.key;
+    if (key) press(key);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (/^[0-9.+\-*\/]$/.test(k)) press(k);
+    else if (k === 'Enter' || k === '=') press('=');
+    else if (k === 'Escape') press('C');
+    else return;
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

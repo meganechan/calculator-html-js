@@ -1,0 +1,81 @@
+// Pocket-calculator logic. No DOM, no eval. Loadable in browser and node.
+
+// ponytail: 12 significant digits kills float noise (0.1+0.2 -> 0.3) and is
+// what a real pocket calculator shows. Raise if someone needs more precision.
+function format(n) {
+  if (!isFinite(n)) return 'Error';
+  return String(Number(n.toPrecision(12)));
+}
+
+function apply(a, op, b) {
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b === 0 ? NaN : a / b;
+  }
+}
+
+function createCalc() {
+  var display = '0';
+  var acc = null;      // left-hand value
+  var op = null;       // pending operator
+  var entering = false; // user is typing the current number
+  var error = false;
+
+  function reset() {
+    display = '0'; acc = null; op = null; entering = false; error = false;
+  }
+
+  function fold() {
+    var cur = Number(display);
+    if (op !== null && acc !== null) {
+      var r = apply(acc, op, cur);
+      if (!isFinite(r)) { display = 'Error'; error = true; acc = null; op = null; entering = false; return; }
+      acc = r;
+      display = format(r);
+    } else {
+      acc = cur;
+    }
+  }
+
+  function press(key) {
+    // After an error only C or a fresh digit gets you out.
+    if (error) {
+      if (key === 'C') { reset(); return display; }
+      if (/^[0-9.]$/.test(key)) reset();
+      else return display;
+    }
+
+    if (/^[0-9]$/.test(key)) {
+      if (!entering || display === '0') display = key;
+      else display += key;
+      entering = true;
+    } else if (key === '.') {
+      if (!entering) { display = '0.'; entering = true; }
+      else if (display.indexOf('.') === -1) display += '.';
+    } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+      fold();
+      if (!error) { op = key; entering = false; }
+    } else if (key === '=') {
+      fold();
+      if (!error) { op = null; entering = false; acc = null; }
+    } else if (key === 'C') {
+      reset();
+    } else if (key === '+/-') {
+      if (display !== '0' && display !== 'Error') {
+        display = display[0] === '-' ? display.slice(1) : '-' + display;
+        if (!entering) acc = Number(display);
+      }
+    }
+    return display;
+  }
+
+  return {
+    press: press,
+    get display() { return display; },
+    get error() { return error; }
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { createCalc: createCalc, format: format };
