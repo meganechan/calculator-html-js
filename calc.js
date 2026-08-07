@@ -55,6 +55,10 @@ function createCalc() {
       if (!entering) { display = '0.'; entering = true; }
       else if (display.indexOf('.') === -1) display += '.';
     } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+      // ponytail: op pending and nothing typed since = the previous key was an
+      // operator, so the last one pressed wins (pocket-calculator rule).
+      // op is null after = and C, so those still fold normally.
+      if (op !== null && !entering) { op = key; return display; }
       fold();
       if (!error) { op = key; entering = false; }
     } else if (key === '=') {

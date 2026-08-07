@@ -28,6 +28,13 @@ const cases = [
   ['negative arithmetic', ['5', '+/-', '+', '2', '='], '-3'],
   ['result feeds next op', ['2', '+', '3', '=', '*', '4', '='], '20'],
   ['no leading zero pileup', ['0', '0', '7'], '7'],
+  // last operator pressed wins, it does not fold the displayed value into itself
+  ['operator replaces pending operator', ['2', '+', '*', '3', '='], '6'],
+  ['same operator twice', ['2', '+', '+', '3', '='], '5'],
+  ['minus then times', ['5', '-', '*', '2', '='], '10'],
+  ['third operator also wins', ['9', '+', '-', '/', '3', '='], '3'],
+  ['swap does not disturb running total', ['2', '+', '3', '+', '*', '4', '='], '20'],
+  ['swap after = still starts fresh', ['2', '+', '3', '=', '-', '*', '2', '='], '10'],
 ];
 
 let failed = 0;
