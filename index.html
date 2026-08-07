@@ -22,8 +22,12 @@
     box-shadow: 0 8px 24px rgba(0,0,0,.4);
   }
   #display {
-    background: #14161a;
-    color: #eaeef2;
+    /* dark rainbow so #fff digits stay readable: worst stop is 6.2:1 (WCAG AA needs 4.5) */
+    background: linear-gradient(90deg,
+      hsl(0,85%,22%), hsl(36,85%,22%), hsl(72,85%,22%), hsl(108,85%,22%),
+      hsl(144,85%,22%), hsl(180,85%,22%), hsl(216,85%,22%), hsl(252,85%,22%),
+      hsl(288,85%,22%), hsl(324,85%,22%), hsl(360,85%,22%));
+    color: #fff;
     font-size: 32px;
     text-align: right;
     padding: 12px 14px;
@@ -51,6 +55,20 @@
   .op { background: #d98324; color: #fff; }
   .op:hover { background: #e5952f; }
   .fn { background: #6b7280; }
+  /* digits 0-9 step 36deg round the wheel; dark text on light fill = 5.1:1 worst case */
+  #keys button[data-key="0"] { background: hsl(0,85%,70%); color: #101216; }
+  #keys button[data-key="1"] { background: hsl(36,85%,70%); color: #101216; }
+  #keys button[data-key="2"] { background: hsl(72,85%,70%); color: #101216; }
+  #keys button[data-key="3"] { background: hsl(108,85%,70%); color: #101216; }
+  #keys button[data-key="4"] { background: hsl(144,85%,70%); color: #101216; }
+  #keys button[data-key="5"] { background: hsl(180,85%,70%); color: #101216; }
+  #keys button[data-key="6"] { background: hsl(216,85%,70%); color: #101216; }
+  #keys button[data-key="7"] { background: hsl(252,85%,70%); color: #101216; }
+  #keys button[data-key="8"] { background: hsl(288,85%,70%); color: #101216; }
+  #keys button[data-key="9"] { background: hsl(324,85%,70%); color: #101216; }
+  /* id-selectors above out-rank button:hover/:active, so press feedback rides on filter */
+  #keys button:hover { filter: brightness(1.1); }
+  #keys button:active { filter: brightness(.85); }
 </style>
 </head>
 <body>
