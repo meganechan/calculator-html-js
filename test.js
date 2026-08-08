@@ -40,6 +40,13 @@ const cases = [
   ['percent of a pending operand', ['2', '0', '0', '+', '1', '0', '%', '='], '200.1'],
   ['percent twice', ['5', '0', '%', '%'], '0.005'],
   ['percent after error stays error', ['5', '/', '0', '=', '%'], 'Error'],
+  // dispatchtest-30: backspace edits the number being typed, nothing else
+  ['backspace drops last digit', ['1', '2', '3', 'back'], '12'],
+  ['backspace to empty shows zero', ['1', 'back'], '0'],
+  ['backspace then typing starts fresh', ['1', 'back', '5'], '5'],
+  ['backspace leaves a result alone', ['2', '+', '3', '=', 'back'], '5'],
+  ['backspace clears a lone minus too', ['5', '+/-', 'back'], '0'],
+  ['backspace after error stays error', ['5', '/', '0', '=', 'back'], 'Error'],
 ];
 
 let failed = 0;

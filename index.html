@@ -75,6 +75,8 @@
   <div id="calc">
     <div id="display" aria-live="polite">0</div>
     <div id="keys">
+      <button class="fn" data-key="back" style="grid-column: span 4" aria-label="backspace">&#9003; backspace</button>
+
       <button class="fn" data-key="C">C</button>
       <button class="fn" data-key="+/-">+/-</button>
       <button class="op" data-key="/">/</button>
@@ -120,6 +122,7 @@
     if (/^[0-9.+\-*\/%]$/.test(k)) press(k);
     else if (k === 'Enter' || k === '=') press('=');
     else if (k === 'Escape') press('C');
+    else if (k === 'Backspace') press('back');
     else return;
     e.preventDefault();
   });

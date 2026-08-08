@@ -66,6 +66,13 @@ function createCalc() {
       if (!error) { op = null; entering = false; acc = null; }
     } else if (key === 'C') {
       reset();
+    } else if (key === 'back') {
+      // ponytail: edits only the number being typed — a folded result is not a
+      // draft, so backspace after = deliberately does nothing.
+      if (entering) {
+        display = display.slice(0, -1);
+        if (display === '' || display === '-') { display = '0'; entering = false; }
+      }
     } else if (key === '%') {
       // ponytail: same idiom as +/- — transform the shown number in place and
       // keep `entering` as it was, so `200 + 10 %` still folds to 200.1.
