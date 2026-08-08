@@ -22,9 +22,10 @@ function createCalc() {
   var op = null;       // pending operator
   var entering = false; // user is typing the current number
   var error = false;
+  var last = '';       // the last completed calculation, as text
 
   function reset() {
-    display = '0'; acc = null; op = null; entering = false; error = false;
+    display = '0'; acc = null; op = null; entering = false; error = false; last = '';
   }
 
   function fold() {
@@ -62,8 +63,14 @@ function createCalc() {
       fold();
       if (!error) { op = key; entering = false; }
     } else if (key === '=') {
+      // Read the operands before fold() overwrites them; a bare = with nothing
+      // pending is not a calculation, so it leaves the history line alone.
+      var a = acc, o = op, b = display;
       fold();
-      if (!error) { op = null; entering = false; acc = null; }
+      if (!error) {
+        if (o !== null && a !== null) last = format(a) + ' ' + o + ' ' + b + ' = ' + display;
+        op = null; entering = false; acc = null;
+      }
     } else if (key === 'C') {
       reset();
     } else if (key === 'back') {
@@ -90,7 +97,8 @@ function createCalc() {
   return {
     press: press,
     get display() { return display; },
-    get error() { return error; }
+    get error() { return error; },
+    get last() { return last; }
   };
 }
 

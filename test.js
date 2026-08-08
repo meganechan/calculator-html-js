@@ -49,6 +49,22 @@ const cases = [
   ['backspace after error stays error', ['5', '/', '0', '=', 'back'], 'Error'],
 ];
 
+// dispatchtest-31: these read the history line, not the display
+function runLast(keys) {
+  const c = createCalc();
+  for (const k of keys) c.press(k);
+  return c.last;
+}
+
+const historyCases = [
+  ['history after a sum', ['2', '+', '3', '='], '2 + 3 = 5'],
+  ['nothing in history before =', ['2', '+', '3'], ''],
+  ['C clears history', ['2', '+', '3', '=', 'C'], ''],
+  ['history keeps the latest only', ['2', '+', '3', '=', '4', '*', '5', '='], '4 * 5 = 20'],
+  ['a bare = writes no history', ['9', '='], ''],
+  ['an error writes no history', ['5', '/', '0', '='], ''],
+];
+
 let failed = 0;
 for (const [name, keys, want] of cases) {
   const got = run(keys);
@@ -61,8 +77,20 @@ for (const [name, keys, want] of cases) {
   }
 }
 
+for (const [name, keys, want] of historyCases) {
+  const got = runLast(keys);
+  try {
+    assert.strictEqual(got, want);
+    console.log(`ok   ${name}  [${keys.join(' ')}] -> history "${got}"`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${name}  [${keys.join(' ')}] -> history "${got}" (want "${want}")`);
+  }
+}
+
+const total = cases.length + historyCases.length;
 if (failed) {
-  console.log(`\n${failed} of ${cases.length} failed`);
+  console.log(`\n${failed} of ${total} failed`);
   process.exit(1);
 }
-console.log(`\nok - ${cases.length} passed`);
+console.log(`\nok - ${total} passed`);
