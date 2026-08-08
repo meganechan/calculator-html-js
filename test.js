@@ -35,6 +35,34 @@ const cases = [
   ['third operator also wins', ['9', '+', '-', '/', '3', '='], '3'],
   ['swap does not disturb running total', ['2', '+', '3', '+', '*', '4', '='], '20'],
   ['swap after = still starts fresh', ['2', '+', '3', '=', '-', '*', '2', '='], '10'],
+  // dispatchtest-29: % divides the shown number by 100
+  ['percent divides by a hundred', ['5', '0', '%'], '0.5'],
+  ['percent of a pending operand', ['2', '0', '0', '+', '1', '0', '%', '='], '200.1'],
+  ['percent twice', ['5', '0', '%', '%'], '0.005'],
+  ['percent after error stays error', ['5', '/', '0', '=', '%'], 'Error'],
+  // dispatchtest-30: backspace edits the number being typed, nothing else
+  ['backspace drops last digit', ['1', '2', '3', 'back'], '12'],
+  ['backspace to empty shows zero', ['1', 'back'], '0'],
+  ['backspace then typing starts fresh', ['1', 'back', '5'], '5'],
+  ['backspace leaves a result alone', ['2', '+', '3', '=', 'back'], '5'],
+  ['backspace clears a lone minus too', ['5', '+/-', 'back'], '0'],
+  ['backspace after error stays error', ['5', '/', '0', '=', 'back'], 'Error'],
+];
+
+// dispatchtest-31: these read the history line, not the display
+function runLast(keys) {
+  const c = createCalc();
+  for (const k of keys) c.press(k);
+  return c.last;
+}
+
+const historyCases = [
+  ['history after a sum', ['2', '+', '3', '='], '2 + 3 = 5'],
+  ['nothing in history before =', ['2', '+', '3'], ''],
+  ['C clears history', ['2', '+', '3', '=', 'C'], ''],
+  ['history keeps the latest only', ['2', '+', '3', '=', '4', '*', '5', '='], '4 * 5 = 20'],
+  ['a bare = writes no history', ['9', '='], ''],
+  ['an error writes no history', ['5', '/', '0', '='], ''],
 ];
 
 let failed = 0;
@@ -49,8 +77,20 @@ for (const [name, keys, want] of cases) {
   }
 }
 
+for (const [name, keys, want] of historyCases) {
+  const got = runLast(keys);
+  try {
+    assert.strictEqual(got, want);
+    console.log(`ok   ${name}  [${keys.join(' ')}] -> history "${got}"`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${name}  [${keys.join(' ')}] -> history "${got}" (want "${want}")`);
+  }
+}
+
+const total = cases.length + historyCases.length;
 if (failed) {
-  console.log(`\n${failed} of ${cases.length} failed`);
+  console.log(`\n${failed} of ${total} failed`);
   process.exit(1);
 }
-console.log(`\nok - ${cases.length} passed`);
+console.log(`\nok - ${total} passed`);

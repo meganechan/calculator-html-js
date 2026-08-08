@@ -21,6 +21,16 @@
     width: 260px;
     box-shadow: 0 8px 24px rgba(0,0,0,.4);
   }
+  #history {
+    /* min-height keeps the keypad from jumping when the line goes from empty to filled */
+    color: #8b929c;
+    font-size: 13px;
+    text-align: right;
+    min-height: 16px;
+    padding: 0 14px 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
   #display {
     /* dark rainbow so #fff digits stay readable: worst stop is 6.2:1 (WCAG AA needs 4.5) */
     background: linear-gradient(90deg,
@@ -73,8 +83,11 @@
 </head>
 <body>
   <div id="calc">
+    <div id="history" aria-live="polite"></div>
     <div id="display" aria-live="polite">0</div>
     <div id="keys">
+      <button class="fn" data-key="back" style="grid-column: span 4" aria-label="backspace">&#9003; backspace</button>
+
       <button class="fn" data-key="C">C</button>
       <button class="fn" data-key="+/-">+/-</button>
       <button class="op" data-key="/">/</button>
@@ -95,8 +108,9 @@
       <button data-key="3">3</button>
       <button class="op" data-key="=" style="grid-row: span 2">=</button>
 
-      <button data-key="0" style="grid-column: span 2">0</button>
+      <button data-key="0">0</button>
       <button data-key=".">.</button>
+      <button class="fn" data-key="%">%</button>
     </div>
   </div>
 
@@ -104,9 +118,11 @@
 <script>
   var calc = createCalc();
   var display = document.getElementById('display');
+  var history = document.getElementById('history');
 
   function press(key) {
     display.textContent = calc.press(key);
+    history.textContent = calc.last;
   }
 
   document.getElementById('keys').addEventListener('click', function (e) {
@@ -116,9 +132,10 @@
 
   document.addEventListener('keydown', function (e) {
     var k = e.key;
-    if (/^[0-9.+\-*\/]$/.test(k)) press(k);
+    if (/^[0-9.+\-*\/%]$/.test(k)) press(k);
     else if (k === 'Enter' || k === '=') press('=');
     else if (k === 'Escape') press('C');
+    else if (k === 'Backspace') press('back');
     else return;
     e.preventDefault();
   });

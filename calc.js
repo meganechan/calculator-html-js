@@ -22,9 +22,10 @@ function createCalc() {
   var op = null;       // pending operator
   var entering = false; // user is typing the current number
   var error = false;
+  var last = '';       // the last completed calculation, as text
 
   function reset() {
-    display = '0'; acc = null; op = null; entering = false; error = false;
+    display = '0'; acc = null; op = null; entering = false; error = false; last = '';
   }
 
   function fold() {
@@ -62,10 +63,28 @@ function createCalc() {
       fold();
       if (!error) { op = key; entering = false; }
     } else if (key === '=') {
+      // Read the operands before fold() overwrites them; a bare = with nothing
+      // pending is not a calculation, so it leaves the history line alone.
+      var a = acc, o = op, b = display;
       fold();
-      if (!error) { op = null; entering = false; acc = null; }
+      if (!error) {
+        if (o !== null && a !== null) last = format(a) + ' ' + o + ' ' + b + ' = ' + display;
+        op = null; entering = false; acc = null;
+      }
     } else if (key === 'C') {
       reset();
+    } else if (key === 'back') {
+      // ponytail: edits only the number being typed — a folded result is not a
+      // draft, so backspace after = deliberately does nothing.
+      if (entering) {
+        display = display.slice(0, -1);
+        if (display === '' || display === '-') { display = '0'; entering = false; }
+      }
+    } else if (key === '%') {
+      // ponytail: same idiom as +/- — transform the shown number in place and
+      // keep `entering` as it was, so `200 + 10 %` still folds to 200.1.
+      display = format(Number(display) / 100);
+      if (!entering) acc = Number(display);
     } else if (key === '+/-') {
       if (display !== '0' && display !== 'Error') {
         display = display[0] === '-' ? display.slice(1) : '-' + display;
@@ -78,7 +97,8 @@ function createCalc() {
   return {
     press: press,
     get display() { return display; },
-    get error() { return error; }
+    get error() { return error; },
+    get last() { return last; }
   };
 }
 
