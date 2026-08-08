@@ -35,6 +35,11 @@ const cases = [
   ['third operator also wins', ['9', '+', '-', '/', '3', '='], '3'],
   ['swap does not disturb running total', ['2', '+', '3', '+', '*', '4', '='], '20'],
   ['swap after = still starts fresh', ['2', '+', '3', '=', '-', '*', '2', '='], '10'],
+  // dispatchtest-29: % divides the shown number by 100
+  ['percent divides by a hundred', ['5', '0', '%'], '0.5'],
+  ['percent of a pending operand', ['2', '0', '0', '+', '1', '0', '%', '='], '200.1'],
+  ['percent twice', ['5', '0', '%', '%'], '0.005'],
+  ['percent after error stays error', ['5', '/', '0', '=', '%'], 'Error'],
 ];
 
 let failed = 0;

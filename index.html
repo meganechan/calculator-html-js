@@ -95,8 +95,9 @@
       <button data-key="3">3</button>
       <button class="op" data-key="=" style="grid-row: span 2">=</button>
 
-      <button data-key="0" style="grid-column: span 2">0</button>
+      <button data-key="0">0</button>
       <button data-key=".">.</button>
+      <button class="fn" data-key="%">%</button>
     </div>
   </div>
 
@@ -116,7 +117,7 @@
 
   document.addEventListener('keydown', function (e) {
     var k = e.key;
-    if (/^[0-9.+\-*\/]$/.test(k)) press(k);
+    if (/^[0-9.+\-*\/%]$/.test(k)) press(k);
     else if (k === 'Enter' || k === '=') press('=');
     else if (k === 'Escape') press('C');
     else return;

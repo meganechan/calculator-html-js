@@ -66,6 +66,11 @@ function createCalc() {
       if (!error) { op = null; entering = false; acc = null; }
     } else if (key === 'C') {
       reset();
+    } else if (key === '%') {
+      // ponytail: same idiom as +/- — transform the shown number in place and
+      // keep `entering` as it was, so `200 + 10 %` still folds to 200.1.
+      display = format(Number(display) / 100);
+      if (!entering) acc = Number(display);
     } else if (key === '+/-') {
       if (display !== '0' && display !== 'Error') {
         display = display[0] === '-' ? display.slice(1) : '-' + display;
